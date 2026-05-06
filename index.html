@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Global Express Logistics Tracking</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f2f2f2;
+}
+
+.header {
+    background: linear-gradient(90deg,#ffcc00,#ff9900);
+    padding: 15px 30px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 950px;
+    margin: 30px auto;
+}
+
+.track-box {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+input {
+    width: 65%;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    background: #ffcc00;
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #e6b800;
+}
+
+.card {
+    background: white;
+    margin-top: 20px;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.progress {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+}
+
+.step {
+    text-align: center;
+    flex: 1;
+    position: relative;
+}
+
+.step::before {
+    content: "";
+    position: absolute;
+    height: 4px;
+    width: 100%;
+    background: #ddd;
+    top: 15px;
+    left: -50%;
+    z-index: -1;
+}
+
+.step:first-child::before {
+    display: none;
+}
+
+.circle {
+    width: 30px;
+    height: 30px;
+    background: #ddd;
+    border-radius: 50%;
+    margin: auto;
+    line-height: 30px;
+}
+
+.active .circle {
+    background: #ffcc00;
+}
+
+.section {
+    margin-top: 20px;
+}
+
+.map {
+    margin-top: 20px;
+    height: 250px;
+    border-radius: 10px;
+    background: url('https://i.imgur.com/6Iej2c3.jpg') center/cover;
+    position: relative;
+}
+
+.airplane {
+    position: absolute;
+    width: 40px;
+    top: 180px;
+    left: 20px;
+    transition: 4s ease;
+}
+
+.boxes {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.boxes div {
+    width: 45px;
+    height: 45px;
+    background: #ffcc00;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+🚚 Global Express Logistics
+</div>
+
+<div class="container">
+
+<div class="track-box">
+<h3>Track Shipment</h3>
+<input type="text" id="trackInput" placeholder="Enter tracking number">
+<button onclick="track()">Track</button>
+</div>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+const shipments = {
+    "GLEX371014615": {
+        tracking: "GLEX371014615",
+        status: "In Transit",
+        sender: "David, Paris",
+        receiver: "Nema Kavita Gariya, India",
+        address: "AMAALA Staff Village, Tabuk, Saudi Arabia",
+        phone: "+971566582660, +966506613406",
+        weight: "14.7 KG",
+        charge: "1,575 SAR",
+        items: ["iPhone 13 Pro Max", "Apple Watch", "Gold Necklace"],
+        history: [
+            "Shipment picked up - Paris",
+            "In Transit - Dubai Hub",
+            "Arrived Saudi Arabia - Pending"
+        ]
+    }
+};
+
+function track() {
+    let input = document.getElementById("trackInput").value.trim().toUpperCase();
+    const data = shipments[input];
+    const result = document.getElementById("result");
+
+    if (!data) {
+        result.innerHTML = `<p style="color:red;text-align:center;">Tracking number not found</p>`;
+        return;
+    }
+
+    const items = data.items.map(i => `<li>${i}</li>`).join('');
+    const boxes = data.items.map(() => `<div>📦</div>`).join('');
+    const history = data.history.map(h => `<p>📍 ${h}</p>`).join('');
+
+    result.innerHTML = `
+    <div class="card">
+
+        <h3>Tracking #: ${data.tracking}</h3>
+        <strong>Status: ${data.status}</strong>
+
+        <div class="progress">
+            <div class="step active"><div class="circle">✓</div><small>Picked</small></div>
+            <div class="step active"><div class="circle">✓</div><small>Transit</small></div>
+            <div class="step"><div class="circle">•</div><small>Delivered</small></div>
+        </div>
+
+        <div class="section">
+            <strong>Sender:</strong> ${data.sender}<br>
+            <strong>Receiver:</strong> ${data.receiver}<br>
+            <strong>Address:</strong> ${data.address}<br>
+            <strong>Phone:</strong> ${data.phone}
+        </div>
+
+        <div class="section">
+            <strong>Weight:</strong> ${data.weight}
+            <div class="boxes">${boxes}</div>
+            <ul>${items}</ul>
+        </div>
+
+        <div class="section">
+            <strong style="color:red;">Custom Fee: ${data.charge}</strong>
+        </div>
+
+        <div class="section">
+            <h4>Shipment History</h4>
+            ${history}
+        </div>
+
+        <div class="map">
+            <img src="https://cdn-icons-png.flaticon.com/512/684/684908.png" class="airplane" id="plane">
+        </div>
+
+    </div>
+    `;
+
+    setTimeout(() => {
+        let plane = document.getElementById("plane");
+        if (plane) plane.style.left = "80%";
+    }, 500);
+}
+</script>
+
+</body>
+</html>
